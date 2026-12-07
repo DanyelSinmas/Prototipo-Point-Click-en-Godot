@@ -4,6 +4,7 @@ extends CanvasLayer
 @export_category("Configuración de Texto")
 @export_multiline var texto_a_mostrar: String = "¡Hola! Ahora puedes editar mi estilo desde el Inspector."
 @export_range(0.001, 0.2, 0.001) var velocidad_letra: float = 0.05
+@export_range(0.0, 5.0, 0.05) var tiempo_ocultar: float = 0.5
 
 @export_category("Estilo Visual")
 @export var fuente_custom: Font
@@ -39,6 +40,9 @@ func _inicializar_componentes_ui() -> void:
 	
 	if contenedor_opciones:
 		contenedor_opciones.visible = false
+	
+	# Oculta la caja de diálogo al iniciar hasta que se solicite mostrar un texto.
+	visible = false
 
 # Aplica los overrides de tema tipográfico y color al RichTextLabel.
 func _aplicar_estilo_personalizado() -> void:
@@ -98,6 +102,8 @@ func _on_limpiar_dialogo_recibido() -> void:
 	
 	if contenedor_opciones:
 		contenedor_opciones.visible = false
+	
+	visible = false
 
 # Gestiona la renderización progresiva del texto (efecto máquina de escribir) con control de ID.
 func iniciar_dialogo(nuevo_texto: String, pedir_opciones: bool = false, on_decision: Callable = Callable()) -> void:
@@ -105,6 +111,7 @@ func iniciar_dialogo(nuevo_texto: String, pedir_opciones: bool = false, on_decis
 	var mi_id := dialogue_id
 	
 	callback_respuesta = on_decision
+	visible = true
 	
 	if contenedor_opciones:
 		contenedor_opciones.visible = false
@@ -126,6 +133,13 @@ func iniciar_dialogo(nuevo_texto: String, pedir_opciones: bool = false, on_decis
 		esta_escribiendo = false
 		if pedir_opciones and contenedor_opciones:
 			contenedor_opciones.visible = true
+		else:
+			if tiempo_ocultar > 0.0:
+				await get_tree().create_timer(tiempo_ocultar).timeout
+			# Comprueba que no se haya iniciado otro diálogo mientras esperaba para ocultarse.
+			if mi_id == dialogue_id and not esta_escribiendo:
+				visible = false
+				current_sender = null
 
 # Maneja la pulsación del botón afirmativo.
 func _on_boton_si_pressed() -> void:

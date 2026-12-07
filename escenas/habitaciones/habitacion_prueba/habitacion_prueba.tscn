@@ -8,7 +8,8 @@
 [node name="HabitacionPrueba" type="Node2D" unique_id=1613491294]
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=347296460]
-position = Vector2(804, 453)
+position = Vector2(801, 450)
+scale = Vector2(0.99625003, 0.99333334)
 texture = ExtResource("1_f1q3u")
 
 [node name="AreaCuadro" type="Area2D" parent="Sprite2D" unique_id=366112752]

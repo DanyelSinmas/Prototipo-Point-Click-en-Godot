@@ -25,6 +25,10 @@ signal hover_ended
 @export var pulse_duration: float = 0.8
 @export var min_pulse_alpha: float = 0.3
 
+@export_group("Cursor")
+@export var cursor_ojo: Texture2D = null
+@export var hotspot_ojo: Vector2 = Vector2.ZERO
+
 var is_hovered: bool = false
 var highlight_container: Node2D = null
 var pulse_tween: Tween = null
@@ -117,9 +121,13 @@ func _process_polygon(points: PackedVector2Array, xform: Transform2D) -> void:
 		line.material = shared_material
 		highlight_container.add_child(line)
 
+# Activa el cursor y el resaltado visual al entrar el ratón en el área.
 func _on_mouse_entered() -> void:
 	is_hovered = true
-	Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND)
+	if cursor_ojo:
+		Input.set_custom_mouse_cursor(cursor_ojo, Input.CURSOR_ARROW, hotspot_ojo)
+	else:
+		Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND)
 	_kill_tween()
 
 	if highlight_container:
@@ -130,8 +138,11 @@ func _on_mouse_entered() -> void:
 
 	hover_started.emit()
 
+# Restaura el cursor y oculta el resaltado al salir el ratón del área.
 func _on_mouse_exited() -> void:
 	is_hovered = false
+	if cursor_ojo:
+		Input.set_custom_mouse_cursor(null)
 	Input.set_default_cursor_shape(Input.CURSOR_ARROW)
 	_kill_tween()
 

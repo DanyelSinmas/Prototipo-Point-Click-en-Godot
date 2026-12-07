@@ -13,6 +13,7 @@ config_version=5
 config/name="PrototipoPoint&Click"
 run/main_scene="uid://dg6d0dg1ndhb6"
 config/features=PackedStringArray("4.7", "GL Compatibility")
+config/main_scene="uid://dwmesvxnmfe5o"
 
 [audio]
 
